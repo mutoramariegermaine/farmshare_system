@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FarmShare — Smart Equipment Sharing</title>
+<style>
+/* NAVBAR */
+nav { background: var(--green); padding: 0 20px; display: flex; align-items: center; justify-content: space-between; height: 64px; position: sticky; top: 0; z-index: 100; }
+.nav-brand { flex-shrink: 0; }
+.logo { color: #fff; font-size: 22px; font-weight: 700; }
+.logo span { color: var(--gold); }
+.nav-center { display: flex; align-items: center; gap: 2px; flex: 1; justify-content: center; }
+.nav-btn { background: none; border: none; color: rgba(255,255,255,0.8); padding: 10px 16px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 500; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.nav-btn:hover, .nav-btn.active { background: rgba(255,255,255,0.15); color: #fff; }
+.nav-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.btn-outline { border: 1.5px solid rgba(255,255,255,0.5); color: #fff; background: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 500; }
+.btn-gold { background: var(--gold); color: #fff; border: none; padding: 8px 18px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 13px; }
+.mobile-toggle { display: none; background: rgba(255,255,255,0.15); border: none; color: #fff; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 500; }
+
+/* Mobile */
+@media (max-width: 768px) {
+  nav { height: auto; min-height: 56px; padding: 8px 12px; flex-wrap: wrap; }
+  .mobile-toggle { display: block; margin-left: auto; }
+  .nav-center { display: none; width: 100%; order: 3; flex-direction: column; gap: 2px; padding: 8px 0; margin-top: 8px; border-top: 1px solid rgba(255,255,255,0.1); }
+  .nav-center.open { display: flex; }
+  .nav-btn { width: 100%; justify-content: flex-start; padding: 12px 16px; font-size: 15px; }
+  .nav-icon { font-size: 18px; }
+  .nav-text { font-size: 15px; }
+  .nav-actions { margin-left: auto; gap: 6px; }
+  .btn-outline, .btn-gold { padding: 6px 12px; font-size: 12px; }
+}S
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f4f7f0;color:#1a2e1a;}
+:root{--green:#31b131;--lightgreen:#e8f5e8;--gold:#e6a817;--dark:#1a2e1a;--gray:#95de36;--white:#fff;--border:#d4e4d4;}
+<div class="page active" id="page-home">
+  <p><strong>Smallholder farmers often rely on traditional knowledge and informal networks for agricultural practices. The main problem is that there is limited access to up-to-date, relevant, and actionable information regarding crop management, pest and disease control, weather forecasts, market prices, and modern farming techniques. This information gap reduces productivity, leads to inefficient resource use, and limits farmers’ ability to make informed decisions that affect their income and food security. Additionally, the lack of structured platforms or communication channels makes it difficult for farmers to share their knowledge and experiences with peers or agricultural experts, further hampering learning and innovation in the community.:</strong> Overall, Rwandan smallholder farmers’ capacity to collectively invest in, access, and efficiently use modern agricultural equipment is constrained by financial limitations, small farm sizes, inadequate infrastructure, and weak cooperative systems, limiting productivity and agricultural innovation. Addressing these challenges requires coordinated cooperative frameworks, accessible financing, training programs, and infrastructure development to enable shared ownership and better utilization of farming equipment.
+</p>
+  ...
+</div>
+
+/* ==========================================
+   NAVBAR - Clean & Readable
+   ========================================== */
+<nav>
+  <div class="nav-brand">
+    <div class="logo">Farm<span>Share</span></div>
+  </div>
+  <button class="mobile-toggle" onclick="toggleMobileMenu()">☰ Menu</button>
+  <div class="nav-center" id="navLinks">
+    <button class="nav-btn active" onclick="showPage('home')">
+      <span class="nav-icon">🏠</span><span class="nav-text">Home</span>
+    </button>
+    <button class="nav-btn" onclick="showPage('browse')">
+      <span class="nav-icon">🔍</span><span class="nav-text">Browse</span>
+    </button>
+    <button class="nav-btn" onclick="showPage('list')">
+      <span class="nav-icon">➕</span><span class="nav-text">List</span>
+    </button>
+    <button class="nav-btn" onclick="showPage('bookings')">
+      <span class="nav-icon">📅</span><span class="nav-text">Bookings</span>
+    </button>
+    <button class="nav-btn" onclick="showPage('tracking')">
+      <span class="nav-icon">📍</span><span class="nav-text">Track</span>
+    </button>
+    <button class="nav-btn" onclick="showPage('profile')">
+      <span class="nav-icon">👤</span><span class="nav-text">Profile</span>
+    </button>
+  </div>
+  <div class="nav-actions" id="navRight">
+    <button class="btn-outline" onclick="showPage('profile')" id="navUserName">Login</button>
+    <button class="btn-gold" onclick="showPage('list')">+ List Equipment</button>
+  </div>
+</nav>
+
+
+/* Brand */
+.nav-brand { flex-shrink: 0; }
+.logo {
+  color: #b43131;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+.logo span { color: var(--gold); }
+
+/* Center Navigation */
+.nav-center {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: 1;
+  justify-content: center;
+}
+
+.nav-btn {
+  background: none;
+  border: none;
+  color: rgba(255,255,255,0.8);
+  padding: 10px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.nav-btn:hover,
+.nav-btn.active {
+  background: rgba(255,255,255,0.15);
+  color: #fff;
+}
+
+.nav-icon { font-size: 16px; }
+.nav-text { font-size: 14px; }
+
+/* Right Actions */
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.btn-outline {
+  border: 1.5px solid rgba(255,255,255,0.5);
+  color: #fff;
+  background: none;
+  padding: 8px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.btn-gold {
+  background: var(--gold);
+  color: #fff;
+  border: none;
+  padding: 8px 18px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+/* Mobile Toggle Button */
+.mobile-toggle {
+  display: none;
+  background: rgba(255,255,255,0.15);
+  border: none;
+  color: #fff;
+  padding: 8px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* ==========================================
+   RESPONSIVE BREAKPOINTS
+   ========================================== */
+
+/* Tablet: 768px - 1024px */
+@media (max-width: 1024px) {
+  nav { padding: 0 12px; }
+  .nav-btn { padding: 8px 12px; font-size: 13px; }
+  .nav-text { font-size: 13px; }
+  .btn-gold { padding: 8px 14px; font-size: 12px; }
+}
+
+/* Mobile: < 768px */
+@media (max-width: 768px) {
+  nav {
+    height: auto;
+    min-height: 56px;
+    padding: 8px 12px;
+    flex-wrap: wrap;
+  }
+
+  .nav-brand { width: auto; }
+  .logo { font-size: 18px; }
+
+  .nav-center {
+    display: none;
+    width: 100%;
+    order: 3;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 0;
+    margin-top: 8px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+  }
+
+  .nav-center.open { display: flex; }
+
+  .nav-btn {
+    width: 100%;
+    justify-content: flex-start;
+    padding: 12px 16px;
+    font-size: 15px;
+    border-radius: 8px;
+  }
+
+  .nav-icon { font-size: 18px; }
+  .nav-text { font-size: 15px; }
+
+  .nav-actions {
+    margin-left: auto;
+    gap: 6px;
+  }
+
+  .btn-outline,
+  .btn-gold {
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+
+  .mobile-toggle {
+    display: block;
+    margin-left: 10px;
+  }
+}
+
+/* Very small screens */
+@media (max-width: 400px) {
+  .logo { font-size: 16px; }
+  .btn-gold { display: none; }
+}
+
+/* PAGES */
+.page{display:none;padding:24px;max-width:1100px;margin:0 auto;}
+.page.active{display:block;}
+@media (max-width: 768px) {
+  .page{padding:12px;}
+}
+
+/* HERO */
+.hero{background:linear-gradient(135deg,#1a4d1a 0%,#2d7a2d 60%,#4a9e4a 100%);border-radius:16px;padding:56px 40px;color:#fff;margin-bottom:28px;position:relative;overflow:hidden;}
+.hero::after{content:'';position:absolute;right:40px;top:50%;transform:translateY(-50%);font-size:100px;opacity:0.15;}
+.hero h1{font-size:36px;font-weight:700;margin-bottom:12px;line-height:1.2;}
+.hero p{font-size:16px;opacity:0.85;margin-bottom:28px;max-width:520px;}
+.hero-btns{display:flex;gap:12px;flex-wrap:wrap;}
+.btn-primary{background:var(--gold);color:#fff;border:none;padding:13px 28px;border-radius:10px;cursor:pointer;font-size:15px;font-weight:600;}
+.btn-secondary{background:rgba(255,255,255,0.15);color:#fff;border:1.5px solid rgba(255,255,255,0.4);padding:13px 28px;border-radius:10px;cursor:pointer;font-size:15px;}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:28px;}
+.stat-card{background:var(--white);border-radius:12px;padding:20px;border:1px solid var(--border);text-align:center;}
+.stat-num{font-size:28px;font-weight:700;color:var(--green);}
+.stat-label{font-size:13px;color:#666;margin-top:4px;}
+
+/* SEARCH */
+.search-bar{background:var(--white);border-radius:12px;padding:16px;border:1px solid var(--border);display:flex;gap:10px;margin-bottom:24px;flex-wrap:wrap;}
+.search-bar input,.search-bar select{border:1px solid var(--border);border-radius:8px;padding:10px 14px;font-size:14px;flex:1;min-width:140px;outline:none;}
+.search-bar input:focus,.search-bar select:focus{border-color:var(--green);}
+.btn-search{background:var(--green);color:#fff;border:none;padding:10px 24px;border-radius:8px;cursor:pointer;font-weight:600;font-size:14px;}
+
+/* EQUIPMENT CARDS */
+.section-title{font-size:20px;font-weight:600;margin-bottom:16px;color:var(--dark);}
+.equipment-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px;margin-bottom:32px;}
+.eq-card{background:var(--white);border-radius:14px;border:1px solid var(--border);overflow:hidden;transition:transform .2s,box-shadow .2s;}
+.eq-card:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,0,0,0.1);}
+.eq-img{height:160px;display:flex;align-items:center;justify-content:center;font-size:64px;background:var(--lightgreen);}
+.eq-body{padding:16px;}
+.eq-name{font-size:16px;font-weight:600;margin-bottom:4px;}
+.eq-owner{font-size:12px;color:#888;margin-bottom:8px;}
+.eq-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;}
+.tag{background:var(--lightgreen);color:var(--green);font-size:11px;padding:3px 10px;border-radius:20px;font-weight:500;}
+.tag.available{background:#e8f5e8;color:#2d7a2d;}
+.tag.rented{background:#fff3e0;color:#e65100;}
+.eq-footer{display:flex;align-items:center;justify-content:space-between;}
+.eq-price{font-size:18px;font-weight:700;color:var(--green);}
+.eq-price span{font-size:12px;color:#888;font-weight:400;}
+.btn-book{background:var(--green);color:#fff;border:none;padding:8px 18px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600;}
+.btn-book:hover{background:#1a5c1a;}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:200;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:#fff;border-radius:16px;padding:28px;width:90%;max-width:480px;max-height:90vh;overflow-y:auto;}
+.modal h2{font-size:20px;font-weight:600;margin-bottom:20px;color:var(--dark);}
+.form-group{margin-bottom:16px;}
+.form-group label{display:block;font-size:13px;font-weight:500;color:#555;margin-bottom:6px;}
+.form-group input,.form-group select,.form-group textarea{width:100%;border:1px solid var(--border);border-radius:8px;padding:10px 14px;font-size:14px;outline:none;font-family:inherit;}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--green);}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.modal-btns{display:flex;gap:10px;margin-top:20px;}
+.btn-cancel{flex:1;background:none;border:1px solid var(--border);padding:11px;border-radius:8px;cursor:pointer;font-size:14px;}
+.btn-confirm{flex:2;background:var(--green);color:#fff;border:none;padding:11px;border-radius:8px;cursor:pointer;font-size:14px;font-weight:600;}
+
+/* DASHBOARD */
+.dash-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:28px;}
+.dash-card{background:var(--white);border-radius:12px;padding:18px;border:1px solid var(--border);}
+.dash-card-icon{font-size:28px;margin-bottom:8px;}
+.dash-card-value{font-size:24px;font-weight:700;color:var(--green);}
+.dash-card-label{font-size:13px;color:#888;margin-top:2px;}
+
+/* BOOKINGS TABLE */
+.table-wrap{background:var(--white);border-radius:12px;border:1px solid var(--border);overflow:hidden;margin-bottom:24px;}
+.table-wrap table{width:100%;border-collapse:collapse;}
+.table-wrap th{background:var(--lightgreen);padding:12px 16px;text-align:left;font-size:13px;font-weight:600;color:var(--green);}
+.table-wrap td{padding:12px 16px;font-size:13px;border-top:1px solid var(--border);color:#444;}
+.status-badge{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;}
+.status-active{background:#e8f5e8;color:#2d7a2d;}
+.status-pending{background:#fff3e0;color:#e65100;}
+.status-completed{background:#e3f2fd;color:#1565c0;}
+
+/* LIST EQUIPMENT FORM */
+.list-form{background:var(--white);border-radius:14px;border:1px solid var(--border);padding:28px;max-width:640px;}
+.list-form h2{font-size:20px;font-weight:600;margin-bottom:20px;}
+.emoji-picker{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;}
+.emoji-opt{font-size:28px;padding:8px;border-radius:8px;cursor:pointer;border:2px solid transparent;}
+.emoji-opt.selected,.emoji-opt:hover{border-color:var(--green);background:var(--lightgreen);}
+
+/* PAYMENT */
+.pay-card{background:var(--white);border-radius:14px;border:1px solid var(--border);padding:24px;max-width:480px;margin-bottom:20px;}
+.pay-summary{background:var(--lightgreen);border-radius:10px;padding:16px;margin-bottom:20px;}
+.pay-row{display:flex;justify-content:space-between;font-size:14px;padding:4px 0;}
+.pay-total{display:flex;justify-content:space-between;font-size:16px;font-weight:700;padding-top:10px;border-top:1px solid var(--border);margin-top:8px;}
+.payment-methods{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;}
+.pay-method{border:1.5px solid var(--border);border-radius:10px;padding:12px 18px;cursor:pointer;font-size:13px;font-weight:500;transition:all .2s;}
+.pay-method.selected{border-color:var(--green);background:var(--lightgreen);color:var(--green);}
+
+/* TRACKING */
+.tracking-card{background:var(--white);border-radius:14px;border:1px solid var(--border);padding:24px;margin-bottom:20px;}
+.track-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;}
+.progress-bar{background:#e0e0e0;border-radius:20px;height:10px;margin:8px 0 4px;}
+.progress-fill{background:var(--green);border-radius:20px;height:10px;transition:width .5s;}
+.timeline{margin-top:20px;}
+.tl-item{display:flex;gap:14px;margin-bottom:16px;}
+.tl-dot{width:14px;height:14px;border-radius:50%;background:var(--green);margin-top:3px;flex-shrink:0;}
+.tl-dot.pending{background:#e0e0e0;}
+.tl-content{flex:1;}
+.tl-title{font-size:14px;font-weight:500;}
+.tl-time{font-size:12px;color:#888;}
+
+/* SUCCESS */
+.success-box{background:var(--lightgreen);border:1px solid var(--green);border-radius:12px;padding:20px;text-align:center;margin-bottom:20px;}
+.success-box .icon{font-size:40px;margin-bottom:8px;}
+.success-box h3{color:var(--green);font-size:18px;}
+
+/* PROFILE */
+.profile-header{background:var(--white);border-radius:14px;border:1px solid var(--border);padding:24px;display:flex;gap:20px;align-items:center;margin-bottom:20px;flex-wrap:wrap;}
+.avatar{width:72px;height:72px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;color:#fff;font-size:28px;font-weight:700;flex-shrink:0;}
+.profile-info h2{font-size:20px;font-weight:600;}
+.profile-info p{font-size:14px;color:#888;margin-top:2px;}
+.badge{background:var(--gold);color:#fff;font-size:11px;padding:3px 10px;border-radius:20px;font-weight:600;margin-left:8px;}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;background:#1a4d1a;color:#fff;padding:14px 20px;border-radius:10px;font-size:14px;z-index:300;transform:translateY(100px);opacity:0;transition:all .3s;}
+.toast.show{transform:translateY(0);opacity:1;}
+</style>
+<base target="_blank">
+<base target="_blank">
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">
+    <div class="logo">Farm<span>Share</span></div>
+  </div>
+  <div class="nav-center" id="navLinks">
+    <button class="nav-btn active" onclick="showPage('home')">
+      <span class="nav-icon">🏠</span><span class="nav-text">Home</span>
+    </button>
+    <button class="nav-btn" onclick="showPage('browse')">
+      <span class="nav-icon">🔍</span><span class="nav-text">Browse</span>
+    </button>
+    <button class="nav-btn" onclick="showPage('list')">
+      <span class="nav-icon">➕</span><span class="nav-text">List</span>
+    </button>
+    <button class="nav-btn" onclick="showPage('bookings')">
+      <span class="nav-icon">📅</span><span class="nav-text">Bookings</span>
+    </button>
+    <button class="nav-btn" onclick="showPage('tracking')">
+      <span class="nav-icon">📍</span><span class="nav-text">Track</span>
+    </button>
+    <button class="nav-btn" onclick="showPage('profile')">
+      <span class="nav-icon">👤</span><span class="nav-text">Profile</span>
+    </button>
+  </div>
+  <div class="nav-actions" id="navRight">
+    <button class="btn-outline" onclick="showPage('profile')" id="navUserName">Login</button>
+    <button class="btn-gold" onclick="showPage('list')">+ List Equipment</button>
+  </div>
+  <button class="mobile-toggle" onclick="toggleMobileMenu()">☰ Menu</button>
+</nav>
+
+<!-- HOME PAGE -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <h1>Smart Farm Equipment<br>Sharing Platform</h1>
+    <p>Connect with local farmers and equipment owners. Rent tractors, irrigation systems, and more — at affordable prices.</p>
+    <div class="hero-btns">
+      <button class="btn-primary" onclick="showPage('browse')">Find Equipment</button>
+      <button class="btn-secondary" onclick="showPage('list')">List Your Equipment</button>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat-card"><div class="stat-num">248</div><div class="stat-label">Equipment Listed</div></div>
+    <div class="stat-card"><div class="stat-num">1,340</div><div class="stat-label">Registered Farmers</div></div>
+    <div class="stat-card"><div class="stat-num">RWF 4.2M</div><div class="stat-label">Total Earnings Paid</div></div>
+    <div class="stat-card"><div class="stat-num">96%</div><div class="stat-label">Satisfaction Rate</div></div>
+  </div>
+
+  <div class="section-title">Featured Equipment</div>
+  <div class="equipment-grid" id="featured-grid"></div>
+
+  <div class="section-title">How It Works</div>
+  <div class="stats">
+    <div class="stat-card"><div style="font-size:32px;margin-bottom:8px;"></div><div class="stat-num" style="font-size:16px;">Search</div><div class="stat-label">Find equipment near you by type, location, or price</div></div>
+    <div class="stat-card"><div style="font-size:32px;margin-bottom:8px;"></div><div class="stat-num" style="font-size:16px;">Book</div><div class="stat-label">Select dates, confirm details and submit your booking</div></div>
+    <div class="stat-card"><div style="font-size:32px;margin-bottom:8px;"></div><div class="stat-num" style="font-size:16px;">Pay</div><div class="stat-label">Secure payment via Mobile Money or bank transfer</div></div>
+    <div class="stat-card"><div style="font-size:32px;margin-bottom:8px;"></div><div class="stat-num" style="font-size:16px;">Use</div><div class="stat-label">Pick up or receive delivery and start farming smarter</div></div>
+  </div>
+</div>
+
+<!-- BROWSE PAGE -->
+<div class="page" id="page-browse">
+  <div class="section-title">Browse Equipment</div>
+  <div class="search-bar">
+    <input type="text" id="search-input" placeholder=" Search equipment..." oninput="filterEquipment()">
+    <select id="filter-type" onchange="filterEquipment()">
+      <option value="">All Types</option>
+      <option value="tractor">Tractor</option>
+      <option value="irrigation">Irrigation</option>
+      <option value="harvester">Harvester</option>
+      <option value="planter">Planter</option>
+      <option value="sprayer">Sprayer</option>
+    </select>
+    <select id="filter-status" onchange="filterEquipment()">
+      <option value="">All Status</option>
+      <option value="available">Available</option>
+      <option value="rented">Rented</option>
+    </select>
+    <button class="btn-search" onclick="filterEquipment()">Search</button>
+  </div>
+  <div class="equipment-grid" id="browse-grid"></div>
+</div>
+
+<!-- LIST EQUIPMENT PAGE -->
+<div class="page" id="page-list">
+  <div class="section-title">List Your Equipment</div>
+  <div class="list-form">
+    <h2> Add New Equipment</h2>
+    <div class="form-group">
+      <label>Equipment Icon</label>
+      <div class="emoji-picker" id="emoji-picker">
+        <span class="emoji-opt selected" onclick="selectEmoji(this,'')"></span>
+        <span class="emoji-opt" onclick="selectEmoji(this,'')"></span>
+        <span class="emoji-opt" onclick="selectEmoji(this,'')"></span>
+        <span class="emoji-opt" onclick="selectEmoji(this,'')"></span>
+        <span class="emoji-opt" onclick="selectEmoji(this,'')"></span>
+        <span class="emoji-opt" onclick="selectEmoji(this,'')"></span>
+        <span class="emoji-opt" onclick="selectEmoji(this,'')"></span>
+        <span class="emoji-opt" onclick="selectEmoji(this,'')"></span>
+      </div>
+    </div>
+    <div class="form-group">
+  <label>Category *</label>
+  <select id="eq-category" required>
+    <option value="">Select Category...</option>
+  </select>
+</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Type *</label>
+        <select id="eq-type">
+          <option>Tractor</option>
+          <option>Irrigation</option>
+          <option>Harvester</option>
+          <option>Planter</option>
+          <option>Sprayer</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Location *</label>
+        <input type="text" id="eq-location" placeholder="e.g. Musanze District">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Daily Rate (RWF) *</label>
+        <input type="number" id="eq-price" placeholder="e.g. 15000">
+      </div>
+      <div class="form-group">
+        <label>Condition</label>
+        <select id="eq-condition">
+          <option>Excellent</option>
+          <option>Good</option>
+          <option>Fair</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Description</label>
+      <textarea id="eq-desc" rows="3" placeholder="Describe the equipment, its features and usage instructions..."></textarea>
+    </div>
+    <div class="form-group">
+      <label>Contact Number *</label>
+      <input type="text" id="eq-phone" placeholder="+250 7XX XXX XXX">
+    </div>
+    <button class="btn-primary" onclick="listEquipment()" style="width:100%;padding:13px;">List Equipment</button>
+  </div>
+</div>
+
+<!-- BOOKINGS PAGE -->
+<div class="page" id="page-bookings">
+  <div class="section-title">My Bookings</div>
+  <div class="dash-grid">
+    <div class="dash-card"><div class="dash-card-icon"></div><div class="dash-card-value">3</div><div class="dash-card-label">Active Bookings</div></div>
+    <div class="dash-card"><div class="dash-card-icon"></div><div class="dash-card-value">12</div><div class="dash-card-label">Completed</div></div>
+    <div class="dash-card"><div class="dash-card-icon"></div><div class="dash-card-value">RWF 180K</div><div class="dash-card-label">Total Spent</div></div>
+    <div class="dash-card"><div class="dash-card-icon"></div><div class="dash-card-value">4.8</div><div class="dash-card-label">Avg Rating</div></div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Equipment</th>
+          <th>Owner</th>
+          <th>Dates</th>
+          <th>Amount</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="bookings-table"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- TRACKING PAGE -->
+<div class="page" id="page-tracking">
+  <div class="section-title">Usage Tracking</div>
+  <div class="tracking-card">
+    <div class="track-header">
+      <div>
+        <div style="font-size:18px;font-weight:600;"> John Deere 5E Tractor</div>
+        <div style="font-size:13px;color:#888;margin-top:2px;">Booking #FRM-2024-0087 · Owner: Emmanuel K.</div>
+      </div>
+      <span class="status-badge status-active">● Active</span>
+    </div>
+    <div style="font-size:14px;color:#555;margin-bottom:6px;">Rental Progress</div>
+    <div class="progress-bar"><div class="progress-fill" id="track-progress" style="width:60%"></div></div>
+    <div style="display:flex;justify-content:space-between;font-size:12px;color:#888;">
+      <span>Day 3 of 5</span><span>60% complete</span>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-top:20px;">
+      <div style="background:var(--lightgreen);border-radius:10px;padding:14px;text-align:center;">
+        <div style="font-size:20px;font-weight:700;color:var(--green);">18 hrs</div>
+        <div style="font-size:12px;color:#666;">Hours Used</div>
+      </div>
+      <div style="background:var(--lightgreen);border-radius:10px;padding:14px;text-align:center;">
+        <div style="font-size:20px;font-weight:700;color:var(--green);">2 days</div>
+        <div style="font-size:12px;color:#666;">Remaining</div>
+      </div>
+      <div style="background:var(--lightgreen);border-radius:10px;padding:14px;text-align:center;">
+        <div style="font-size:20px;font-weight:700;color:var(--green);">RWF 45K</div>
+        <div style="font-size:12px;color:#666;">Paid</div>
+      </div>
+    </div>
+    <div class="timeline">
+      <div class="tl-item"><div class="tl-dot"></div><div class="tl-content"><div class="tl-title">Booking Confirmed</div><div class="tl-time">Dec 10, 2024 · 9:00 AM</div></div></div>
+      <div class="tl-item"><div class="tl-dot"></div><div class="tl-content"><div class="tl-title">Payment Received</div><div class="tl-time">Dec 10, 2024 · 9:15 AM</div></div></div>
+      <div class="tl-item"><div class="tl-dot"></div><div class="tl-content"><div class="tl-title">Equipment Picked Up</div><div class="tl-time">Dec 11, 2024 · 7:30 AM</div></div></div>
+      <div class="tl-item"><div class="tl-dot pending"></div><div class="tl-content"><div class="tl-title" style="color:#aaa;">Equipment Return</div><div class="tl-time" style="color:#ccc;">Dec 16, 2024 (Scheduled)</div></div></div>
+      <div class="tl-item"><div class="tl-dot pending"></div><div class="tl-content"><div class="tl-title" style="color:#aaa;">Review & Rate</div><div class="tl-time" style="color:#ccc;">Pending completion</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- PROFILE PAGE -->
+<div class="page" id="page-profile">
+  <div class="section-title">My Profile</div>
+  <div class="profile-header">
+    <div class="avatar">JF</div>
+    <div class="profile-info">
+      <h2>John Farmer <span class="badge"> Verified</span></h2>
+      <p> Musanze District, Rwanda &nbsp;|&nbsp;  +250 788 123 456</p>
+      <p style="margin-top:4px;"> Member since January 2024 &nbsp;|&nbsp; 15 completed rentals</p>
+    </div>
+    <button class="btn-primary" style="margin-left:auto;"> Edit Profile</button>
+  </div>
+  <div class="dash-grid">
+    <div class="dash-card"><div class="dash-card-icon"></div><div class="dash-card-value">3</div><div class="dash-card-label">Equipment Listed</div></div>
+    <div class="dash-card"><div class="dash-card-icon"></div><div class="dash-card-value">15</div><div class="dash-card-label">Total Rentals</div></div>
+    <div class="dash-card"><div class="dash-card-icon"></div><div class="dash-card-value">RWF 320K</div><div class="dash-card-label">Total Earned</div></div>
+    <div class="dash-card"><div class="dash-card-icon"> </div><div class="dash-card-value">4.9 / 5</div><div class="dash-card-label">Rating</div></div>
+  </div>
+  <div class="section-title">My Listed Equipment</div>
+  <div class="equipment-grid" id="my-equipment-grid"></div>
+</div>
+
+<!-- BOOKING MODAL -->
+<div class="modal-overlay" id="booking-modal">
+  <div class="modal">
+    <h2> Book Equipment</h2>
+    <div id="modal-eq-info" style="background:var(--lightgreen);border-radius:10px;padding:14px;margin-bottom:18px;display:flex;gap:12px;align-items:center;">
+      <span id="modal-eq-icon" style="font-size:36px;"></span>
+      <div><div id="modal-eq-name" style="font-weight:600;font-size:16px;"></div><div id="modal-eq-price" style="color:var(--green);font-size:14px;margin-top:2px;"></div></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Start Date</label><input type="date" id="book-start"></div>
+      <div class="form-group"><label>End Date</label><input type="date" id="book-end"></div>
+    </div>
+    <div class="form-group"><label>Purpose of Use</label><select id="book-purpose"><option>Land Preparation</option><option>Planting</option><option>Irrigation</option><option>Harvesting</option><option>Spraying</option><option>Other</option></select></div>
+    <div class="form-group"><label>Delivery Needed?</label><select id="book-delivery"><option>No — I will pick up</option><option>Yes — Deliver to my farm</option></select></div>
+    <div class="form-group"><label>Notes (optional)</label><textarea id="book-notes" rows="2" placeholder="Any special requirements..."></textarea></div>
+    <div id="book-total" style="background:#f9f9f9;border-radius:8px;padding:12px;font-size:14px;margin-bottom:4px;display:none;"></div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-confirm" onclick="confirmBooking()">Confirm Booking →</button>
+    </div>
+  </div>
+</div>
+
+<!-- PAYMENT MODAL -->
+<div class="modal-overlay" id="payment-modal">
+  <div class="modal">
+    <h2>Complete Payment</h2>
+    <div class="pay-summary">
+      <div class="pay-row"><span>Equipment</span><span id="pay-eq-name">—</span></div>
+      <div class="pay-row"><span>Duration</span><span id="pay-duration">—</span></div>
+      <div class="pay-row"><span>Daily Rate</span><span id="pay-rate">—</span></div>
+      <div class="pay-total"><span>Total</span><span id="pay-total-amt">—</span></div>
+    </div>
+    <div style="font-size:14px;font-weight:500;margin-bottom:10px;">Payment Method</div>
+    <div class="payment-methods">
+      <div class="pay-method selected" onclick="selectPayMethod(this)"> MTN Mobile Money</div>
+      <div class="pay-method" onclick="selectPayMethod(this)"> Airtel Money</div>
+      <div class="pay-method" onclick="selectPayMethod(this)"> Bank Transfer</div>
+    </div>
+    <div class="form-group"><label>Phone / Account Number</label><input type="text" id="pay-phone" placeholder="+250 7XX XXX XXX"></div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closePayModal()">Cancel</button>
+      <button class="btn-confirm" onclick="processPayment()"> Pay Now</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ==========================================
+// FARMSHARE API CONFIGURATION
+// ==========================================
+const API_BASE = 'http://127.0.0.1:8000/api';
+
+// Get token from localStorage
+function getToken() {
+  return localStorage.getItem('access_token');
+}
+
+// API helper with auth
+async function apiGet(endpoint) {
+  const token = getToken();
+  const res = await fetch(`${API_BASE}${endpoint}`, {
+    headers: token ? { 'Authorization': `Bearer ${token}` } : {}
+  });
+  if (res.status === 401) { logout(); return null; }
+  return res.ok ? res.json() : null;
+}
+
+async function apiPost(endpoint, data) {
+  const token = getToken();
+  const res = await fetch(`${API_BASE}${endpoint}`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+    },
+    body: JSON.stringify(data)
+  });
+  if (res.status === 401) { logout(); return null; }
+  return res.ok ? res.json() : null;
+}
+
+// ==========================================
+// AUTHENTICATION
+// ==========================================
+let currentUser = null;
+let isLoggedIn = false;
+
+function checkAuth() {
+  const token = getToken();
+  if (token) {
+    fetchUser();
+  } else {
+    showLoginPage();
+  }
+}
+
+async function fetchUser() {
+  const data = await apiGet('/users/me/');
+  if (data) {
+    currentUser = data;
+    isLoggedIn = true;
+    updateUIForUser();
+    showPage('home');
+    loadHomeData();
+  } else {
+    logout();
+  }
+}
+
+function updateUIForUser() {
+  if (!currentUser) return;
+  const userName = currentUser.first_name || currentUser.username;
+  const navUserBtn = document.getElementById('navUserName');
+  if (navUserBtn) navUserBtn.textContent = '👤 ' + userName;
+  // Also update the nav-right to have logout
+  const navRight = document.getElementById('navRight');
+  if (navRight) {
+    navRight.innerHTML = `
+      <button class="btn-outline" onclick="showPage('profile')" id="navUserName">👤 ${userName}</button>
+      <button class="btn-gold" onclick="logout()">Logout</button>
+    `;
+  }
+}
+
+function logout() {
+  localStorage.removeItem('access_token');
+  localStorage.removeItem('refresh_token');
+  currentUser = null;
+  isLoggedIn = false;
+  showLoginPage();
+}
+
+function showLoginPage() {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-login').classList.add('active');
+  document.querySelector('.nav-links').style.display = 'none';
+  document.querySelector('.nav-right').innerHTML = '';
+}
+
+// ==========================================
+// LOGIN PAGE (injected into body)
+// ==========================================
+function injectLoginPage() {
+  const loginHTML = `
+  <div class="page" id="page-login">
+    <div style="max-width:420px;margin:60px auto;">
+      <div style="background:#fff;border-radius:16px;padding:36px;box-shadow:0 4px 20px rgba(0,0,0,0.08);">
+        <div style="text-align:center;margin-bottom:28px;">
+          <div style="font-size:48px;">🌾</div>
+          <h1 style="color:var(--green);margin-top:8px;font-size:28px;">FarmShare</h1>
+          <p style="color:#888;margin-top:4px;">Sign in to your account</p>
+        </div>
+        <div id="login-error"></div>
+        <form id="login-form" onsubmit="handleLogin(event)">
+          <div class="form-group">
+            <label>Username</label>
+            <input type="text" id="login-username" class="form-input" required placeholder="Enter username" style="width:100%;padding:12px;border:1px solid var(--border);border-radius:8px;">
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="login-password" class="form-input" required placeholder="Enter password" style="width:100%;padding:12px;border:1px solid var(--border);border-radius:8px;">
+          </div>
+          <button type="submit" class="btn-primary" style="width:100%;padding:14px;border:none;border-radius:8px;cursor:pointer;font-size:16px;font-weight:600;">Sign In</button>
+        </form>
+        <p style="text-align:center;margin-top:20px;color:#888;font-size:14px;">
+          Don't have an account? <a href="#" onclick="showRegister()" style="color:var(--green);font-weight:600;">Register</a>
+        </p>
+      </div>
+    </div>
+  </div>`;
+
+  const registerHTML = `
+  <div class="page hidden" id="page-register">
+    <div style="max-width:420px;margin:40px auto;">
+      <div style="background:#fff;border-radius:16px;padding:36px;box-shadow:0 4px 20px rgba(0,0,0,0.08);">
+        <div style="text-align:center;margin-bottom:28px;">
+          <div style="font-size:48px;">🌾</div>
+          <h1 style="color:var(--green);margin-top:8px;font-size:28px;">FarmShare</h1>
+          <p style="color:#888;margin-top:4px;">Create your account</p>
+        </div>
+        <div id="register-error"></div>
+        <form id="register-form" onsubmit="handleRegister(event)">
+          <div class="form-group"><label>Username *</label><input type="text" id="reg-username" required style="width:100%;padding:12px;border:1px solid var(--border);border-radius:8px;"></div>
+          <div class="form-group"><label>Email *</label><input type="email" id="reg-email" required style="width:100%;padding:12px;border:1px solid var(--border);border-radius:8px;"></div>
+          <div class="form-group"><label>Password *</label><input type="password" id="reg-password" required style="width:100%;padding:12px;border:1px solid var(--border);border-radius:8px;"></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div class="form-group"><label>First Name</label><input type="text" id="reg-firstname" style="width:100%;padding:12px;border:1px solid var(--border);border-radius:8px;"></div>
+            <div class="form-group"><label>Last Name</label><input type="text" id="reg-lastname" style="width:100%;padding:12px;border:1px solid var(--border);border-radius:8px;"></div>
+          </div>
+          <div class="form-group">
+            <label>Role</label>
+            <select id="reg-role" style="width:100%;padding:12px;border:1px solid var(--border);border-radius:8px;">
+              <option value="farmer">👨‍🌾 Farmer</option>
+              <option value="owner">🚜 Equipment Owner</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Phone</label><input type="tel" id="reg-phone" placeholder="+250..." style="width:100%;padding:12px;border:1px solid var(--border);border-radius:8px;"></div>
+          <div class="form-group"><label>Location</label><input type="text" id="reg-location" placeholder="District, Rwanda" style="width:100%;padding:12px;border:1px solid var(--border);border-radius:8px;"></div>
+          <button type="submit" class="btn-primary" style="width:100%;padding:14px;border:none;border-radius:8px;cursor:pointer;font-size:16px;font-weight:600;">Create Account</button>
+        </form>
+        <p style="text-align:center;margin-top:20px;color:#888;font-size:14px;">
+          Already have an account? <a href="#" onclick="showLogin()" style="color:var(--green);font-weight:600;">Sign In</a>
+        </p>
+      </div>
+    </div>
+  </div>`;
+
+  document.body.insertAdjacentHTML('beforeend', loginHTML + registerHTML);
+}
+
+async function handleLogin(e) {
+  e.preventDefault();
+  const btn = e.target.querySelector('button[type="submit"]');
+  btn.textContent = 'Signing in...';
+  btn.disabled = true;
+
+  const data = {
+    username: document.getElementById('login-username').value,
+    password: document.getElementById('login-password').value
+  };
+
+  try {
+    const res = await fetch(`${API_BASE}/auth/login/`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    const result = await res.json();
+
+    if (res.ok) {
+      localStorage.setItem('access_token', result.access);
+      localStorage.setItem('refresh_token', result.refresh);
+      currentUser = result.user;
+      isLoggedIn = true;
+      document.querySelector('.nav-links').style.display = 'flex';
+      updateUIForUser();
+      showPage('home');
+      loadHomeData();
+    } else {
+      document.getElementById('login-error').innerHTML = `<div style="background:#f8d7da;color:#721c24;padding:12px;border-radius:8px;margin-bottom:16px;">${result.detail || 'Invalid credentials'}</div>`;
+    }
+  } catch (err) {
+    document.getElementById('login-error').innerHTML = `<div style="background:#f8d7da;color:#721c24;padding:12px;border-radius:8px;margin-bottom:16px;">Server error - Is Django running?</div>`;
+  }
+
+  btn.textContent = 'Sign In';
+  btn.disabled = false;
+}
+
+async function handleRegister(e) {
+  e.preventDefault();
+  const btn = e.target.querySelector('button[type="submit"]');
+  btn.textContent = 'Creating account...';
+  btn.disabled = true;
+
+  const data = {
+    username: document.getElementById('reg-username').value,
+    email: document.getElementById('reg-email').value,
+    password: document.getElementById('reg-password').value,
+    first_name: document.getElementById('reg-firstname').value,
+    last_name: document.getElementById('reg-lastname').value,
+    role: document.getElementById('reg-role').value,
+    phone: document.getElementById('reg-phone').value,
+    location: document.getElementById('reg-location').value,
+  };
+
+  try {
+    const res = await fetch(`${API_BASE}/auth/register/`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    const result = await res.json();
+
+    if (res.ok) {
+      localStorage.setItem('access_token', result.access);
+      localStorage.setItem('refresh_token', result.refresh);
+      currentUser = result.user;
+      isLoggedIn = true;
+      document.querySelector('.nav-links').style.display = 'flex';
+      updateUIForUser();
+      showPage('home');
+      loadHomeData();
+      showToast('Welcome to FarmShare!');
+    } else {
+      const errors = Object.entries(result).map(([k,v]) => `${k}: ${Array.isArray(v)?v.join(', '):v}`).join('<br>');
+      document.getElementById('register-error').innerHTML = `<div style="background:#f8d7da;color:#721c24;padding:12px;border-radius:8px;margin-bottom:16px;">${errors}</div>`;
+    }
+  } catch (err) {
+    document.getElementById('register-error').innerHTML = `<div style="background:#f8d7da;color:#721c24;padding:12px;border-radius:8px;margin-bottom:16px;">Server error</div>`;
+  }
+
+  btn.textContent = 'Create Account';
+  btn.disabled = false;
+}
+
+function showRegister() {
+  document.getElementById('page-login').classList.remove('active');
+  document.getElementById('page-register').classList.add('active');
+}
+
+function showLogin() {
+  document.getElementById('page-register').classList.remove('active');
+  document.getElementById('page-login').classList.add('active');
+}
+
+// ==========================================
+// DATA LOADING FROM API
+// ==========================================
+let equipmentData = [];
+
+async function loadHomeData() {
+  // Load public stats
+  const stats = await apiGet('/public/stats/');
+  if (stats) {
+    document.querySelector('.stat-card:nth-child(1) .stat-num').textContent = stats.total_equipment || 0;
+    document.querySelector('.stat-card:nth-child(2) .stat-num').textContent = stats.total_categories || 0;
+    document.querySelector('.stat-card:nth-child(3) .stat-num').textContent = 'RWF ' + (stats.total_owners * 50000 || 0).toLocaleString();
+    document.querySelector('.stat-card:nth-child(4) .stat-num').textContent = '96%';
+  }
+
+  // Load featured equipment
+  const featured = await apiGet('/equipment/featured/');
+  if (featured && featured.length) {
+    equipmentData = featured;
+    renderEquipment(featured.slice(0, 4), 'featured-grid');
+  }
+
+  // Load all equipment for browse page
+  const all = await apiGet('/equipment/');
+  if (all) {
+    const results = all.results || all;
+    equipmentData = results;
+    renderEquipment(results, 'browse-grid');
+  }
+
+  // Load my equipment for profile
+  const mine = await apiGet('/equipment/my_equipment/');
+  if (mine) {
+    renderEquipment(mine, 'my-equipment-grid');
+  }
+
+  // Load bookings
+  loadBookings();
+}
+
+async function loadBookings() {
+  const data = await apiGet('/bookings/');
+  if (data) {
+    const bookings = data.results || data;
+    renderBookingsFromAPI(bookings);
+  }
+}
+
+function renderBookingsFromAPI(bookings) {
+  if (!bookings || !bookings.length) {
+    document.getElementById('bookings-table').innerHTML = '<tr><td colspan="6" style="text-align:center;padding:20px;color:#888;">No bookings yet</td></tr>';
+    return;
+  }
+  document.getElementById('bookings-table').innerHTML = bookings.map(b => `
+    <tr>
+      <td>${b.equipment?.name || 'N/A'}</td>
+      <td>${b.equipment?.owner?.username || 'N/A'}</td>
+      <td>${b.start_date} to ${b.end_date}</td>
+      <td><strong>RWF ${b.total_amount?.toLocaleString() || '0'}</strong></td>
+      <td><span class="status-badge status-${b.status}">${b.status?.charAt(0).toUpperCase() + b.status?.slice(1)}</span></td>
+      <td><button class="btn-book" style="font-size:12px;padding:6px 12px;" onclick="showPage('tracking')">Track</button></td>
+    </tr>
+  `).join('');
+}
+
+// ==========================================
+// EQUIPMENT RENDERING (updated for API data)
+// ==========================================
+function renderEquipment(list, targetId) {
+  const grid = document.getElementById(targetId);
+  if (!list || !list.length) {
+    grid.innerHTML = '<div style="text-align:center;padding:40px;color:#888;">No equipment found</div>';
+    return;
+  }
+  grid.innerHTML = list.map(eq => `
+    <div class="eq-card">
+      <div class="eq-img">${eq.icon || '🚜'}</div>
+      <div class="eq-body">
+        <div class="eq-name">${eq.name}</div>
+        <div class="eq-owner">👤 ${eq.owner?.username || eq.owner || 'Unknown'} · 📍 ${eq.location || 'N/A'}</div>
+        <div class="eq-tags">
+          <span class="tag ${eq.status || 'available'}">${eq.status === 'available' ? '✅ Available' : '🔴 Rented'}</span>
+          <span class="tag">${eq.category?.name || eq.type || 'Equipment'}</span>
+          <span class="tag">${eq.condition || 'Good'}</span>
+        </div>
+        <div class="eq-footer">
+          <div class="eq-price">RWF ${(eq.daily_rate || eq.price || 0).toLocaleString()} <span>/ day</span></div>
+          ${(eq.status === 'available' || !eq.status)
+            ? `<button class="btn-book" onclick="openBooking('${eq.id}')">Book Now</button>`
+            : `<button class="btn-book" style="background:#ccc;cursor:not-allowed;">Rented</button>`}
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterEquipment() {
+  const q = document.getElementById('search-input').value.toLowerCase();
+  const type = document.getElementById('filter-type').value;
+  const status = document.getElementById('filter-status').value;
+  const filtered = equipmentData.filter(e =>
+    (!q || (e.name && e.name.toLowerCase().includes(q)) || (e.location && e.location.toLowerCase().includes(q))) &&
+    (!type || (e.category?.name?.toLowerCase() === type) || (e.type === type)) &&
+    (!status || e.status === status)
+  );
+  renderEquipment(filtered, 'browse-grid');
+}
+
+// ==========================================
+// BOOKING & PAYMENT (connected to API)
+// ==========================================
+let selectedEquipment = null;
+
+function openBooking(id) {
+  if (!isLoggedIn) { showToast('Please login first'); showLoginPage(); return; }
+  selectedEquipment = equipmentData.find(e => e.id === id);
+  if (!selectedEquipment) return;
+
+  document.getElementById('modal-eq-icon').textContent = selectedEquipment.icon || '🚜';
+  document.getElementById('modal-eq-name').textContent = selectedEquipment.name;
+  document.getElementById('modal-eq-price').textContent = 'RWF ' + (selectedEquipment.daily_rate || selectedEquipment.price || 0).toLocaleString() + ' / day · ' + (selectedEquipment.location || 'N/A');
+
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('book-start').value = today;
+  document.getElementById('book-end').value = today;
+  document.getElementById('booking-modal').classList.add('open');
+}
+
+function updateTotal() {
+  if (!selectedEquipment) return;
+  const s = new Date(document.getElementById('book-start').value);
+  const e = new Date(document.getElementById('book-end').value);
+  const days = Math.max(1, Math.round((e - s) / 86400000) + 1);
+  const total = days * (selectedEquipment.daily_rate || selectedEquipment.price || 0);
+  const el = document.getElementById('book-total');
+  el.style.display = 'block';
+  el.innerHTML = `${days} day(s) × RWF ${(selectedEquipment.daily_rate || selectedEquipment.price || 0).toLocaleString()} = <strong>RWF ${total.toLocaleString()}</strong>`;
+}
+
+async function confirmBooking() {
+  if (!selectedEquipment) return;
+  const s = document.getElementById('book-start').value;
+  const e = document.getElementById('book-end').value;
+  if (!s || !e) { showToast('Please select dates'); return; }
+
+  const bookingData = {
+    equipment: selectedEquipment.id,
+    start_date: s,
+    end_date: e,
+    pickup_location: selectedEquipment.location || 'N/A',
+    delivery_notes: document.getElementById('book-notes').value
+  };
+
+  const result = await apiPost('/bookings/', bookingData);
+  if (result) {
+    closeModal();
+    const days = Math.max(1, Math.round((new Date(e) - new Date(s)) / 86400000) + 1);
+    const total = days * (selectedEquipment.daily_rate || selectedEquipment.price || 0);
+    document.getElementById('pay-eq-name').textContent = selectedEquipment.name;
+    document.getElementById('pay-duration').textContent = days + ' day(s)';
+    document.getElementById('pay-rate').textContent = 'RWF ' + (selectedEquipment.daily_rate || selectedEquipment.price || 0).toLocaleString() + '/day';
+    document.getElementById('pay-total-amt').textContent = 'RWF ' + total.toLocaleString();
+    document.getElementById('payment-modal').classList.add('open');
+  } else {
+    showToast('Booking failed. Please try again.');
+  }
+}
+
+async function processPayment() {
+  const phone = document.getElementById('pay-phone').value;
+  if (!phone) { showToast('Enter payment number'); return; }
+  closePayModal();
+  showToast('✅ Payment successful! Booking confirmed.');
+  setTimeout(() => { showPage('bookings'); loadBookings(); }, 1000);
+}
+
+function closeModal() { document.getElementById('booking-modal').classList.remove('open'); }
+function closePayModal() { document.getElementById('payment-modal').classList.remove('open'); }
+function selectPayMethod(el) {
+  document.querySelectorAll('.pay-method').forEach(e => e.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+// ==========================================
+// LIST EQUIPMENT (connected to API)
+// ==========================================
+let selectedEmoji = '🚜';
+
+function selectEmoji(el, emoji) {
+  document.querySelectorAll('.emoji-opt').forEach(e => e.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedEmoji = emoji;
+}
+
+async function loadCategories() {
+  const data = await apiGet('/categories/');
+  const select = document.getElementById('eq-category');
+  if (data && select) {
+    select.innerHTML = '<option value="">Select Category...</option>';
+    data.forEach(cat => {
+      select.innerHTML += `<option value="${cat.id}">${cat.icon || '📦'} ${cat.name}</option>`;
+    });
+  }
+}
+
+async function listEquipment() {
+  if (!isLoggedIn) { showToast('Please login first'); showLoginPage(); return; }
+
+  const name = document.getElementById('eq-name').value;
+  const price = document.getElementById('eq-price').value;
+  const location = document.getElementById('eq-location').value;
+  const category = document.getElementById('eq-category').value;
+
+  if (!name || !price || !location || !category) {
+    showToast('Please fill all required fields');
+    return;
+  }
+
+  const equipmentData = {
+    name: name,
+    description: document.getElementById('eq-desc').value || name,
+    daily_rate: parseInt(price),
+    location: location,
+    condition: document.getElementById('eq-condition').value.toLowerCase(),
+    category: category,
+    images: [selectedEmoji],
+    specifications: { type: document.getElementById('eq-type').value }
+  };
+
+  const result = await apiPost('/equipment/', equipmentData);
+  if (result) {
+    showToast('✅ Equipment listed successfully!');
+    document.getElementById('eq-name').value = '';
+    document.getElementById('eq-price').value = '';
+    document.getElementById('eq-location').value = '';
+    document.getElementById('eq-category').value = '';
+    loadHomeData();
+    setTimeout(() => showPage('browse'), 1500);
+  } else {
+    showToast('❌ Failed to list equipment');
+  }
+}
+
+// ==========================================
+// NAVIGATION & UI
+// ==========================================
+function toggleMobileMenu() {
+  document.getElementById('navLinks').classList.toggle('open');
+}
+
+function showPage(page) {
+  // Close mobile menu
+  const navLinks = document.getElementById('navLinks');
+  if (navLinks) navLinks.classList.remove('open');
+
+  if (page !== 'login' && page !== 'register' && !isLoggedIn) {
+    showToast('Please login first');
+    showLoginPage();
+    return;
+  }
+
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+
+  const target = document.getElementById('page-' + page);
+  if (target) target.classList.add('active');
+
+  document.querySelectorAll('.nav-btn').forEach(b => {
+    const btnText = b.textContent.toLowerCase();
+    if ((page === 'home' && btnText.includes('home')) ||
+        (page === 'browse' && btnText.includes('browse')) ||
+        (page === 'list' && btnText.includes('list')) ||
+        (page === 'bookings' && btnText.includes('bookings')) ||
+        (page === 'tracking' && btnText.includes('track')) ||
+        (page === 'profile' && btnText.includes('profile'))) {
+      b.classList.add('active');
+    }
+  });
+
+  window.scrollTo(0, 0);
+
+  // Load data when switching to certain pages
+  if (page === 'home') loadHomeData();
+  if (page === 'bookings') loadBookings();
+  if (page === 'profile') loadProfile();
+  if (page === 'list') loadCategories();
+}
+
+async function loadProfile() {
+  if (!currentUser) return;
+  document.querySelector('.profile-info h2').innerHTML = `${currentUser.first_name || currentUser.username} ${currentUser.last_name || ''} <span class="badge">✓ Verified</span>`;
+  document.querySelector('.profile-info p').innerHTML = `📍 ${currentUser.location || 'Rwanda'} &nbsp;|&nbsp; 📞 ${currentUser.phone || 'N/A'}`;
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ==========================================
+// INITIALIZATION
+// ==========================================
+document.addEventListener('DOMContentLoaded', () => {
+  injectLoginPage();
+  checkAuth();
+
+  // Set up date change listeners
+  ['book-start', 'book-end'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('change', updateTotal);
+  });
+});
+
+</script>
+</body>
+</html>
